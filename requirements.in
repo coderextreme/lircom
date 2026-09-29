@@ -1,5 +1,5 @@
 fastapi
 pydantic
+torch==2.14.0
 transformers
-torch==2.2.2
 uvicorn
