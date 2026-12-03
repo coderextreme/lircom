@@ -1,0 +1,9 @@
+LICENSE
+LICENSE-ImpactVL
+README.md
+pyproject.toml
+src/lircom.egg-info/PKG-INFO
+src/lircom.egg-info/SOURCES.txt
+src/lircom.egg-info/dependency_links.txt
+src/lircom.egg-info/requires.txt
+src/lircom.egg-info/top_level.txt

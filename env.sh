@@ -1,9 +1,11 @@
 #!/bin/zsh
+export JAVA_HOME=/home/yottzumm/Downloads/graalvm-25.4.4.1.1+1.1
+export PATH="${JAVA_HOME}/bin:${PATH}"
 export PATH_TO_FX=openjfx-22_windows-x64_bin-sdk/javafx-sdk-22/lib
 export PATH_TO_FX_MOD=javafx-jmods-22
 export DIR=`pwd`
-export JAVAC=javac
-export JAVA=java
+export JAVAC="${JAVA_HOME}/bin/javac"
+export JAVA="${JAVA_HOME}/bin/java"
 export JAR=jar
 if [[ "$OSTYPE" == "darwin"* ]]; then
 	export USER_HOME=/Users/marycarlson
@@ -82,9 +84,11 @@ export PORTS="8180"
 export PORT_NUM=8180
 export NUM_PORTS=4
 
-
 pushd patch-agent/
 mvn clean install
 popd
 rm target/*.jar
 mvn clean install; ant
+
+echo "Using java..."
+${JAVA} -version

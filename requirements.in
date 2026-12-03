@@ -1,5 +1,6 @@
 fastapi
 pydantic
-torch==2.14.0
+torch
 transformers
 uvicorn
+sentencepiece
