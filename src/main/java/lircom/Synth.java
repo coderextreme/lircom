@@ -40,11 +40,14 @@ public class Synth {
 
 
     /**
-     * Speaks the given time in full text.
+     * Speaks the given time in full saying.
      *
-     * @param time time in full text
+     * @param saying in full text
      */
     java.util.Random r = new java.util.Random();
+
+    private static native void speakBrowser(String saying);
+
     public void speak(String saying) {
         String os = System.getProperty("os.name");
 	System.out.println("OS is "+os);
@@ -58,39 +61,49 @@ public class Synth {
 		nickToVoice.put(nick, voice);
 	}
 	try {
-		 if (os.startsWith("Win")) {
-			System.err.println("PowerShell "+saying);
-			String[] commandList = {"PowerShell.exe", "-Command", "Add-Type -AssemblyName System.Speech; $ss = New-Object -TypeName System.Speech.Synthesis.SpeechSynthesizer; $ss.Speak('"+(saying.replace("'", ""))+"');"};
-			Process powerShellProcess = Runtime.getRuntime().exec(commandList);
-			powerShellProcess.getOutputStream().close();
-			String line;
-			System.out.println("Output:");
-			BufferedReader stdout = new BufferedReader(new InputStreamReader(
-			powerShellProcess.getInputStream()));
-			while ((line = stdout.readLine()) != null) {
-				System.out.println(line);
-			}
-			stdout.close();
-			System.out.println("Error:");
-			BufferedReader stderr = new BufferedReader(new InputStreamReader(
-			powerShellProcess.getErrorStream()));
-			while ((line = stderr.readLine()) != null) {
-				System.out.println(line);
-			}
-			stderr.close();
-			System.out.println("Done");
-		} else if (os.startsWith("Lin")) {
-			String speakingProcess = "/usr/bin/espeak";
-			voice = "!v/"+nick;
-			System.err.println(speakingProcess+" -v "+voice+" '"+saying+"'");
-			Runtime.getRuntime().exec(new String[] {speakingProcess, "-v", voice, saying} );
-	 
-	 
-		} else {
-			String speakingProcess = "/usr/bin/say";
-			System.err.println(speakingProcess+" -v "+voice+" "+saying);
-			Runtime.getRuntime().exec(new String[] {speakingProcess, "-v", voice, saying} );
+		try {
+			speakBrowser(saying);          // CheerpJ: implemented in JS
+			return;
+		} catch (UnsatisfiedLinkError e) {
+			// Desktop JVM: no native bound, use espeak below
 		}
+		try {
+			 if (os.startsWith("Win")) {
+				System.err.println("PowerShell "+saying);
+				String[] commandList = {"PowerShell.exe", "-Command", "Add-Type -AssemblyName System.Speech; $ss = New-Object -TypeName System.Speech.Synthesis.SpeechSynthesizer; $ss.Speak('"+(saying.replace("'", ""))+"');"};
+				Process powerShellProcess = Runtime.getRuntime().exec(commandList);
+				powerShellProcess.getOutputStream().close();
+				String line;
+				System.out.println("Output:");
+				BufferedReader stdout = new BufferedReader(new InputStreamReader(
+				powerShellProcess.getInputStream()));
+				while ((line = stdout.readLine()) != null) {
+					System.out.println(line);
+				}
+				stdout.close();
+				System.out.println("Error:");
+				BufferedReader stderr = new BufferedReader(new InputStreamReader(
+				powerShellProcess.getErrorStream()));
+				while ((line = stderr.readLine()) != null) {
+					System.out.println(line);
+				}
+				stderr.close();
+				System.out.println("Done");
+			} else if (os.startsWith("Lin")) {
+				String speakingProcess = "/usr/bin/espeak";
+				voice = "!v/"+nick;
+				System.err.println(speakingProcess+" -v "+voice+" '"+saying+"'");
+				Runtime.getRuntime().exec(new String[] {speakingProcess, "-v", voice, saying} );
+		 
+		 
+			} else {
+				String speakingProcess = "/usr/bin/say";
+				System.err.println(speakingProcess+" -v "+voice+" "+saying);
+				Runtime.getRuntime().exec(new String[] {speakingProcess, "-v", voice, saying} );
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+	    	}
 	} catch (Exception e) {
 	    e.printStackTrace();
 	}

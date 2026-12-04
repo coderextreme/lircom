@@ -539,7 +539,7 @@ public class MainWindow extends javax.swing.JFrame implements java.awt.event.Win
 		MainWindow newChannel = new MainWindow(classname);
 		newChannel.nickname = javax.swing.JOptionPane.showInputDialog(this, "Enter nickname:", "Guest");
 		newChannel.setTitle(newChannel.nickname);
-		newChannel.setChat(classname, newChannel.nickname);
+		newChannel.setChat(null, classname, newChannel.nickname);
 		newChannel.setVisible(true);
 		newChannel.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 		// newChannel.bridge = new IRCBridge(newChannel.chat, newChannel.nickname);
@@ -666,13 +666,13 @@ public class MainWindow extends javax.swing.JFrame implements java.awt.event.Win
 				System.exit(0);
 			}
 			lircomwindow.setTitle(lircomwindow.nickname);
-			lircomwindow.setChat(classname, lircomwindow.nickname);
+			lircomwindow.setChat(null, classname, lircomwindow.nickname);
 			if (args.length > 2) {
 				for (int a = 2; a < args.length; a++) {
 					System.out.println(args[a]);
 					System.out.flush();
 					String hostPort [] = args[a].trim().split(":");
-    					lircomwindow.connect(hostPort[0], hostPort[1]);
+    					lircomwindow.connect(null, hostPort[0], hostPort[1]);
 				}
 			}
 
@@ -690,20 +690,16 @@ public class MainWindow extends javax.swing.JFrame implements java.awt.event.Win
             }
         });
     }
-    public void setChat(String classname, String nickname) throws Exception {
-		try {
-			chat = (Chat)(Class.forName(classname).newInstance());
-		} catch (Exception e) {
-			chat = new Chat();
-		}
+    public void setChat(String proto, String classname, String nickname) throws Exception {
+	        chat = new ChatHelper(proto, classname).getChat();
 		chat.setNick(nickname);
 		init(chat);
     }
-    public void connect(String server, String port) throws Exception {
-	    this.connect(server, Integer.valueOf(port));
+    public void connect(String proto, String server, String port) throws Exception {
+	    this.connect(proto, server, Integer.valueOf(port));
     }
-    public void connect(String server, int port) throws Exception {
-		ClientOnServer client = new ClientOnServer(server, port);
+    public void connect(String proto, String server, int port) throws Exception {
+		ClientOnServer client = new ClientOnServer(proto, server, port);
 		client.start();
     }
     public void init(Chat chat) throws Exception {
@@ -712,7 +708,7 @@ public class MainWindow extends javax.swing.JFrame implements java.awt.event.Win
 		chat.setInputStream(fg);
 		chat.setOutputStream(fs);
 		fs.setChat(chat);
-                //chat.connect(remoteServer, remotePort); 
+                //chat.connect(null, remoteServer, remotePort); 
                 System.err.println("Channel id is "+chat.clientno);
                 
                 chat.jp = member_List;

@@ -62,28 +62,28 @@ public class ClientConnect extends javax.swing.JFrame {
 
         remoteSites.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
             },
             new String [] {
-                "Nickname", "Remote Server", "Remote Port", "Registration Date", "Connect?", "Connected?"
+                "Protocol", "Server", "Port", "Nickname", "Registration Date", "Connect?", "Connected?"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -97,12 +97,13 @@ public class ClientConnect extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-     int NICK_COL = 0;
+     int PROTO_COL = 0;
      int HOST_COL = 1;
      int PORT_COL = 2;
-     int DATE_COL = 3;
-     int CONNECT_COL = 4;
-     int CONNECTED_COL = 5;
+     int NICK_COL = 3;
+     int DATE_COL = 4;
+     int CONNECT_COL = 5;
+     int CONNECTED_COL = 6;
      private void harvestButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_harvestButtonActionPerformed
          try {
                String adurl = url.getText();
@@ -118,11 +119,12 @@ public class ClientConnect extends javax.swing.JFrame {
                while ((line = br.readLine()) != null) {
                    System.err.println("Read "+line);
                    java.util.StringTokenizer st = new java.util.StringTokenizer(line, "|");
+                   String proto = st.nextToken();
                    String host = st.nextToken();
                    String port = st.nextToken();
                    String nick = st.nextToken();
                    String date = st.nextToken();
-                   new PossibleConnection(host, port, nick, date);
+                   new PossibleConnection(proto, host, port, nick, date);
                }
          } catch (Exception e) {
              System.err.println("Problems harvesting servers.");
@@ -138,11 +140,13 @@ public class ClientConnect extends javax.swing.JFrame {
                 PossibleConnection pcon = (PossibleConnection)
                     PossibleConnection.get(i.next().toString());
                 try {
+		    System.err.println("port is "+pcon.port);
                     Integer.parseInt(pcon.port);
                     Object rowobj [] = new Object [] {
-                            pcon.nick,
+			    pcon.proto,
                             pcon.host,
                             pcon.port,
+                            pcon.nick,
                             pcon.date,
                             !pcon.connected,
                             pcon.connected
@@ -156,6 +160,7 @@ public class ClientConnect extends javax.swing.JFrame {
 	/*
         Object rowobj2 [] = new Object [] {
                             "Guest",
+                            "tcp",
                             "localhost",
                             new Integer(8180),
                             "",
@@ -173,14 +178,15 @@ public class ClientConnect extends javax.swing.JFrame {
         for (int row = 0; row < tm.getRowCount(); row++) {
             //System.err.println(row);
             Object obj = tm.getValueAt(row, CONNECT_COL);
+            String proto = (String)tm.getValueAt(row, PROTO_COL);
             String host = (String)tm.getValueAt(row, HOST_COL);
             String port = tm.getValueAt(row, PORT_COL).toString();
             String nick = (String)tm.getValueAt(row, NICK_COL);
-            PossibleConnection pcon = (PossibleConnection)PossibleConnection.get(host, port, nick);
+            PossibleConnection pcon = (PossibleConnection)PossibleConnection.get(proto, host, port, nick);
             if (obj != null && ((Boolean)obj).booleanValue()) {
                     try {
                         if (!pcon.connected) {
-                            mainwin.connect(host, Integer.parseInt(port));
+                            mainwin.connect(proto, host, Integer.parseInt(port));
                             pcon.connected = true;  
 		            found = true;
                         }

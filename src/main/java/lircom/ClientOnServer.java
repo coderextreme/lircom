@@ -58,6 +58,12 @@ public class ClientOnServer extends Thread implements Errors {
 		setInputStream(is);
                 setOutputStream(os);
 	}
+        public ClientOnServer(String proto, String host, int port) throws Exception {
+            this();
+            Socket client = new Socket(host, port);
+            setInputStream(client.getInputStream());
+            setOutputStream(client.getOutputStream());
+        }
         public ClientOnServer(String host, int port) throws Exception {
             this();
             Socket client = new Socket(host, port);
@@ -65,6 +71,11 @@ public class ClientOnServer extends Thread implements Errors {
             setOutputStream(client.getOutputStream());
         }
         public void connect(String host, int port) throws Exception {
+            Socket client = new Socket(host, port);
+            setInputStream(client.getInputStream());
+            setOutputStream(client.getOutputStream());
+        }
+        public void connect(String proto, String host, int port) throws Exception {
             Socket client = new Socket(host, port);
             setInputStream(client.getInputStream());
             setOutputStream(client.getOutputStream());
@@ -347,33 +358,28 @@ public class ClientOnServer extends Thread implements Errors {
 	    // log("writing to "+c.getNick()+" "+m.generate());
             c.send(m.generate());
         }
-        public String getLocation() throws Exception {
-               Enumeration nis = NetworkInterface.getNetworkInterfaces();
-               while (nis.hasMoreElements()) {
-                       NetworkInterface ni = (NetworkInterface)nis.nextElement();
-                       if (!ni.getName().equals("lo")) {
-                               Enumeration ias = ni.getInetAddresses();
-                               while (ias.hasMoreElements()) {
-                                       InetAddress ia = (InetAddress)ias.nextElement();
-                                        // TODO remove getNick()
-                                       // return ia+":"+getNick()+":"+clientno;
-                                       return ia+":"+clientno;
-                               }
-                       }
-               }
-               return null;
-/*
-		return NetworkInterface.networkInterfaces()
-			.filter(ni -> !ni.getName().equals("lo"))
-			.findAny()
-			.get()
-			.inetAddresses()
-			.findAny()
-			.get()
-			.toString()
-			+":"+clientno; // return ia+":"+getNick()+":"+clientno;
-*/
+	public String getLocation() throws Exception {
+	    try {
+		Enumeration<NetworkInterface> nis = NetworkInterface.getNetworkInterfaces();
+		while (nis != null && nis.hasMoreElements()) {
+		    NetworkInterface ni = nis.nextElement();
+		    if (!ni.getName().equals("lo")) {
+			Enumeration<InetAddress> ias = ni.getInetAddresses();
+			while (ias.hasMoreElements()) {
+			    InetAddress ia = ias.nextElement();
+			    return ia + ":" + clientno;
+			}
+		    }
+		}
+	    } catch (SocketException e) {
+		// CheerpJ/browser sandbox: interface enumeration unsupported.
+		// Fall through to the fallback below.
+	    }
+	    // Fallback: no usable interface (browser, or no network).
+	    // Keep the same "address:clientno" shape so downstream parsing still works.
+	    return "/" + java.util.UUID.randomUUID() + ":" + clientno;
 	}
+        
 	public void messageException(Message m) {
 		try {
 			HashMap<Long,ClientOnServer> rec = prepareToSend(m);

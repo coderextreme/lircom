@@ -1,4 +1,6 @@
 #!/bin/zsh
+
+source env.sh
 python -m venv venv
 source venv/Scripts/activate || source venv/bin/activate
 pip install .

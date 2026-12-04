@@ -3,30 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <title>CheerpJ test</title>
-    <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
   </head>
   <body>
-    <script>
-	cheerpjInit({
+    <script type="module">
+	try {
     		// javaProperties: ["java.awt.headless=false"]
-		clipboardMode: "system"
-	}).then(() => {
-		(async () => {
-		cheerpjCreateDisplay(1000, 1000);
-		const exitCode = await cheerpjRunMain(
-		  "impactVL.Cell",
-			/*
-		  "lircom.MainWindow",
-		  */
-		  "/app/target/Impact.jar:/app/target/lircom-3.jar:/app/target/lircom-3-jar-with-dependencies.jar",
-			/*
-		  "lircom.Chat",
-		  "john",
-		  */
-		);
-		console.log(`Program exited with code ${exitCode}`);
-		})();
-      });
+		let ws, queue = [], waiters = [], closed = false;
+		await cheerpjInit({
+			enableDebug: true,
+			version: 21,
+			clipboardMode: "system",
+			natives: {
+			    async Java_lircom_WsBridge_open(lib, url) {
+			      return new Promise(res => {
+				ws = new WebSocket(url);
+				ws.onopen = () => res(true);
+				ws.onerror = () => res(false);
+				ws.onmessage = e => waiters.length ? waiters.shift()(e.data) : queue.push(e.data);
+				ws.onclose = () => { closed = true; waiters.splice(0).forEach(w => w(null)); };
+			      });
+			    },
+			    async Java_lircom_WsBridge_recv(lib) {
+			      if (queue.length) return queue.shift();
+			      if (closed) return null;
+			      return new Promise(r => waiters.push(r));
+			    },
+			    async Java_lircom_WsBridge_send(lib, text) { ws.send(text); },
+			    async Java_lircom_Synth_speakBrowser(lib, text) {
+			      const u = new SpeechSynthesisUtterance(text);
+			      speechSynthesis.speak(u);
+			    }
+			}
+			});
+		cheerpjCreateDisplay(1000, 1800);
+  		const exitCode = await cheerpjRunMain("lircom.MainWindow", "/app/target/Impact.jar:/app/target/lircom-3-jar-with-dependencies.jar", "lircom.Chat", "john");
+  		console.log("exit", exitCode);
+	} catch (e) {
+  		console.error(e);
+	}
     </script>
   </body>
 </html>

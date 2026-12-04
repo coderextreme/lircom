@@ -180,7 +180,7 @@ public class Lircom extends JFrame {
 				lircomwindow.nickname = "Guest";
 			}
 			lircomwindow.setTitle(lircomwindow.nickname);
-			lircomwindow.setChat(classname, lircomwindow.nickname);
+			lircomwindow.setChat(null, classname, lircomwindow.nickname);
 		
             lircomwindow.setVisible(true);
  
@@ -192,12 +192,8 @@ public class Lircom extends JFrame {
             }
         });
     }
-    public void setChat(String classname, String nickname) throws Exception {
-		try {
-			chat = (Chat)(Class.forName(classname).newInstance());
-		} catch (Exception e) {
-			chat = new Chat();
-		}
+    public void setChat(String proto, String classname, String nickname) throws Exception {
+	        chat = new ChatHelper(proto, classname).getChat();
 		chat.setNick(nickname);
 		init(chat);
     }

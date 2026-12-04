@@ -31,6 +31,8 @@ public class ServerAdvertise extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         url = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
+        proto = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
         nickname = new javax.swing.JTextField();
         advertiseButton = new javax.swing.JButton();
 
@@ -63,6 +65,15 @@ public class ServerAdvertise extends javax.swing.JFrame {
         gridBagConstraints.gridwidth = java.awt.GridBagConstraints.REMAINDER;
         getContentPane().add(url, gridBagConstraints);
 
+        jLabel6.setText("Your Protocol:// Name");
+        getContentPane().add(jLabel6, new java.awt.GridBagConstraints());
+
+        proto.setColumns(4);
+        proto.setMinimumSize(new java.awt.Dimension(20, 19));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = java.awt.GridBagConstraints.REMAINDER;
+        getContentPane().add(proto, gridBagConstraints);
+
         jLabel5.setText("Your Server Name");
         getContentPane().add(jLabel5, new java.awt.GridBagConstraints());
 
@@ -93,7 +104,7 @@ public class ServerAdvertise extends javax.swing.JFrame {
 			if (!p.isAlive()) {
 			    p.start();
 			}
-                       adurl = url.getText()+"?port="+advertisementPort.getText()+"&nick="+nickname.getText();
+                       adurl = url.getText()+"?proto="+proto.getText()+"&port="+advertisementPort.getText()+"&nick="+nickname.getText();
                        System.err.println("url is "+adurl);
                        java.net.URL u = new java.net.URL(adurl);
                        java.net.URLConnection conn = u.openConnection();
@@ -140,8 +151,10 @@ public class ServerAdvertise extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JTextField nickname;
     private javax.swing.JTextField url;
+    private javax.swing.JTextField proto;
     // End of variables declaration//GEN-END:variables
     
 }

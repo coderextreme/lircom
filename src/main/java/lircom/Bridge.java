@@ -109,7 +109,7 @@ class Splitter extends Thread {
 					String attributes = st.nextToken();
 					String unknown = st.nextToken();
 					String port = st.nextToken();
-					PossibleConnection.add(new PossibleConnection(theirhost, port, theirnick, ""+new Date()));
+					PossibleConnection.add(new PossibleConnection("irc", theirhost, port, theirnick, ""+new Date()));
 				}
 			}
 			System.err.println("Closing");

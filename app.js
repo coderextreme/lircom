@@ -37,4 +37,5 @@ app.use(express.static(path.join(__dirname, '.')));
 
 http.createServer(app).listen(app.get('port'), function () {
 	console.log('express server started visit http://127.0.0.1:%s/', app.get('port'));
+	console.log('visit http://127.0.0.1:%s/local.html', app.get('port'));
 });

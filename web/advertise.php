@@ -1,7 +1,9 @@
 <?php
+header('Access-Control-Allow-Origin: *');
 	$filename = "advertisements.txt";
 	$nick = $_GET['nick'];
 	$port = $_GET['port'];
+	$proto = $_GET['proto'];
 
 	if ($_SERVER['REMOTE_HOST']) {
 		$host = $_SERVER['REMOTE_HOST'];
@@ -10,10 +12,10 @@
 	}
 	$date = date("r");
 
-	if ($nick && $port) {
+	if ($nick && $port && $proto) {
 		$handle = fopen($filename, "a+");
 		if ($handle) {
-			fwrite($handle, "$host|$port|$nick|$date\n");
+			fwrite($handle, "$proto|$host|$port|$nick|$date\n");
 			fclose($handle);
 		}
 	}
