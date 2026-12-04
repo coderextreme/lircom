@@ -2,7 +2,7 @@
   "name": "lircom",
   "private": true,
   "description": "Lircom server express for cheerp",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "main": "app.js",
   "type": "module",
   "dependencies": {
