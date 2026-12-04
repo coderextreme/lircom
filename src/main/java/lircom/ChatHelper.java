@@ -11,12 +11,10 @@ public class ChatHelper {
 	}
 	public ChatHelper(String proto, String classname) {
 		WsBridge b = null;
-		if (proto != null && (proto.equals("ws") || proto.equals("wss"))) {
-			try {
-				b = new WsBridge(proto+"://echo.websocket.org/");
-			} catch (IOException | UnsatisfiedLinkError iox) {
-				System.err.println("Can't connect to websocket currently, continuing with TCP--try non-web browser version");
-			}
+		try {
+			b = new WsBridge("ws://localhost:8190/");
+		} catch (IOException | UnsatisfiedLinkError iox) {
+			System.err.println("Can't connect to websocket currently, continuing with TCP--try non-web browser version");
 		}
 		try {
 			Class<? extends lircom.Chat> cls = Class.forName(classname).asSubclass(Chat.class);

@@ -6,7 +6,8 @@
   "main": "app.js",
   "type": "module",
   "dependencies": {
+    "body-parser": "2.4.0",
     "express": "5.3.0",
-    "body-parser": "2.4.0"
+    "ws": "^8.23.1"
   }
 }
