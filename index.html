@@ -3,22 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <title>CheerpJ test</title>
-    <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
   </head>
   <body>
-    <script>
-	cheerpjInit({
-    		// javaProperties: ["java.awt.headless=false"]
-	}).then(() => {
-		(async () => {
+<script type="module">
+	try {
+		await cheerpjInit({ enableDebug: true, version: 21 });
 		cheerpjCreateDisplay(1000, 1000);
-		const exitCode = await cheerpjRunMain(
-		  "impactVL.Cell",
-		  "/app/target/Impact.jar:/app/target/lircom-3.jar:/app/target/lircom-3-jar-with-dependencies.jar"
-		);
-		console.log(`Program exited with code ${exitCode}`);
-		})();
-      });
+  		const exitCode = await cheerpjRunMain("impactVL.Cell", "/app/target/Impact.jar:/app/target/lircom-3-jar-with-dependencies.jar");
+  		console.log("exit", exitCode);
+	} catch (e) {
+  		console.error(e);
+	}
     </script>
   </body>
 </html>

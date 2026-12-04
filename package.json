@@ -4,7 +4,9 @@
   "description": "Lircom server express for cheerp",
   "version": "0.0.1",
   "main": "app.js",
+  "type": "module",
   "dependencies": {
-    "express": "5.2.1"
+    "express": "5.3.0",
+    "body-parser": "2.4.0"
   }
 }

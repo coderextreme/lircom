@@ -1,8 +1,13 @@
-var express = require('express');
-var path = require('path');
-var http = require('http');
+import express from 'express';
+import path from 'path';
+import http from 'http';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-var app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const app = express();
 
 app.set('port', process.env.PORT || 3000);
 
@@ -33,5 +38,3 @@ app.use(express.static(path.join(__dirname, '.')));
 http.createServer(app).listen(app.get('port'), function () {
 	console.log('express server started visit http://127.0.0.1:%s/', app.get('port'));
 });
-
-module.exports = app;
